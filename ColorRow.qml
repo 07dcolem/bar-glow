@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import "Settings.js" as Settings
 
 // Compact color row: live swatch, hex, and a few preset chips.
@@ -15,7 +16,7 @@ Item {
   property var presets: []
   property bool interactive: true
   property bool hasCursor: false
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
 
   signal picked(string hex)
@@ -56,7 +57,7 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Style.cornerRadius
-    color: root.hasCursor ? Color.menu.selectedBackground : "transparent"
+    color: root.hasCursor ? Commons.Color.menu.selectedBackground : "transparent"
   }
 
   MouseArea {
@@ -126,7 +127,7 @@ Item {
             color: modelData
             border.width: Settings.normalizeHex(modelData) === Settings.normalizeHex(root.value) ? 2 : 1
             border.color: Settings.normalizeHex(modelData) === Settings.normalizeHex(root.value)
-              ? Color.accent
+              ? Commons.Color.accent
               : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.35)
 
             MouseArea {

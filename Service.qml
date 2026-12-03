@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Settings.js" as Settings
 
@@ -93,7 +94,7 @@ Item {
       liveOverride = null
   }
 
-  // Third-party widgets must not assign Color.bar.text: that breaks the theme
+  // Third-party widgets must not assign Commons.Color.bar.text: that breaks the theme
   // binding until the shell restarts. Copy shellValues and set "bar.text".
   // One owner, so the chip and this service cannot write the same override.
   property bool applyingGlyphs: false
@@ -109,7 +110,7 @@ Item {
       return Settings.contrastInkFromLuma(sampledLuma)
     if (!snap.forceWhite) return ""
     if (snap.followTheme || String(snap.contentColor) === "theme")
-      return Settings.colorToHex(Color.foreground)
+      return Settings.colorToHex(Commons.Color.foreground)
     return Settings.normalizeHex(snap.contentColor) || "#ffffff"
   }
 
@@ -121,7 +122,7 @@ Item {
   }
 
   function copyShellValues() {
-    var src = Color.shellValues || {}
+    var src = Commons.Color.shellValues || {}
     var next = {}
     for (var key in src) next[key] = src[key]
     return next
@@ -135,14 +136,14 @@ Item {
     else delete restore["bar.text"]
     savedBarText = ""
     appliedGlyphHex = ""
-    Color.shellValues = restore
+    Commons.Color.shellValues = restore
   }
 
   function applyGlyphs() {
     if (!glyphsReady || applyingGlyphs || releasingGlyphs) return
     applyingGlyphs = true
     var hex = forcedGlyphHex()
-    var src = Color.shellValues || {}
+    var src = Commons.Color.shellValues || {}
     var current = typeof src["bar.text"] === "string" ? src["bar.text"] : ""
     if (hex) {
       if (!holdingBarText) {
@@ -157,7 +158,7 @@ Item {
       if (!sameColor(current, hex)) {
         var next = copyShellValues()
         next["bar.text"] = hex
-        Color.shellValues = next
+        Commons.Color.shellValues = next
       }
     } else {
       restoreBarText()
@@ -200,7 +201,7 @@ Item {
   }
 
   Connections {
-    target: Color
+    target: Commons.Color
     function onForegroundChanged() { root.applyGlyphs() }
     function onShellValuesChanged() { root.applyGlyphs() }
   }
@@ -293,7 +294,7 @@ Item {
   readonly property int glowSize: liveSettings.size
   readonly property color parsedGlow: parseColor(liveSettings.color, Qt.rgba(0, 0, 0, 1))
   readonly property color storedGlow: followTheme
-    ? Qt.rgba(Color.background.r, Color.background.g, Color.background.b, 1)
+    ? Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, 1)
     : Qt.rgba(parsedGlow.r, parsedGlow.g, parsedGlow.b, 1)
   readonly property color glowBase: {
     var hex = Settings.applyKelvin(Settings.colorToHex(storedGlow), liveSettings.nightLight ? sunsetKelvin : 0)
@@ -305,7 +306,7 @@ Item {
       var ink = Settings.parseHexRgb(Settings.contrastInkFromLuma(sampledLuma))
       if (ink) return Qt.rgba(ink.r, ink.g, ink.b, 1)
     }
-    return followTheme ? Color.foreground : parseColor(liveSettings.contentColor, white)
+    return followTheme ? Commons.Color.foreground : parseColor(liveSettings.contentColor, white)
   }
   readonly property real peakOpacity: Settings.effectiveOpacity(
     liveSettings.opacity, sampledLuma, liveSettings.autoContrast === true, sampledLuma >= 0)
@@ -383,7 +384,7 @@ Item {
         sampledLuma: root.sampledLuma,
         sunsetKelvin: root.sunsetKelvin,
         sampleNote: root.sampleNote,
-        barText: Color.bar ? root.colorHex(Color.bar.text) : "",
+        barText: Commons.Color.bar ? root.colorHex(Commons.Color.bar.text) : "",
         namespace: "omarchy-bar-glow"
       })
     }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import "Settings.js" as Settings
 
 Column {
@@ -9,7 +10,7 @@ Column {
   property string label: ""
   property string value: "#000000"
   property var presets: ["#000000", "#141414", "#2a2a2a", "#4a4a4a", "#888888", "#ffffff"]
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
   property bool interactive: true
   property bool followTheme: false
@@ -177,7 +178,7 @@ Column {
         color: modelData
         border.width: Settings.normalizeHex(modelData) === Settings.normalizeHex(root.value) ? 2 : 1
         border.color: Settings.normalizeHex(modelData) === Settings.normalizeHex(root.value)
-          ? Color.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.35)
+          ? Commons.Color.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.35)
 
         MouseArea {
           anchors.fill: parent

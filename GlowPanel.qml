@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Settings.js" as Settings
 
@@ -22,7 +23,7 @@ Panel {
   property string committedJson: ""
   property double committedAt: 0
   readonly property var barIdentity: hostWidget || panel
-  readonly property color contentForeground: bar ? bar.foreground : Color.popups.text
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.popups.text
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
   readonly property var live: Settings.snapshot(settings)
@@ -36,8 +37,8 @@ Panel {
   readonly property bool hideInClear: live.hideInClear
   readonly property int bloomPx: live.size
   readonly property real opacityValue: live.opacity
-  readonly property string glowHex: followTheme ? Settings.colorToHex(Color.background) : Settings.normalizeHex(live.color) || "#000000"
-  readonly property string glyphHex: followTheme ? Settings.colorToHex(Color.foreground) : Settings.normalizeHex(live.contentColor) || "#ffffff"
+  readonly property string glowHex: followTheme ? Settings.colorToHex(Commons.Color.background) : Settings.normalizeHex(live.color) || "#000000"
+  readonly property string glyphHex: followTheme ? Settings.colorToHex(Commons.Color.foreground) : Settings.normalizeHex(live.contentColor) || "#ffffff"
   readonly property bool haveSample: glowService && glowService.sampledLuma >= 0
   readonly property string displayGlyphHex: autoContrast && haveSample
     ? Settings.contrastInkFromLuma(glowService.sampledLuma)
@@ -290,8 +291,8 @@ Panel {
     } else if (id === "accent") {
       stage({
         followTheme: false, followWallpaper: false, forceWhite: true,
-        color: Settings.colorToHex(Color.accent),
-        contentColor: Settings.colorToHex(Color.foreground),
+        color: Settings.colorToHex(Commons.Color.accent),
+        contentColor: Settings.colorToHex(Commons.Color.foreground),
         opacity: 0.72, size: 16
       }, true)
     } else if (id === "theme") {
@@ -600,7 +601,7 @@ Panel {
             ToggleSwitch {
               checked: panel.glowOn
               foreground: panel.contentForeground
-              accent: Color.accent
+              accent: Commons.Color.accent
               hasCursor: panel.cursorId === "power"
               onToggled: panel.setEnabled(!panel.glowOn)
             }
@@ -661,7 +662,7 @@ Panel {
               Rectangle {
                 anchors.fill: parent
                 radius: Style.cornerRadius
-                color: panel.cursorId === "opacity" ? Color.menu.selectedBackground : "transparent"
+                color: panel.cursorId === "opacity" ? Commons.Color.menu.selectedBackground : "transparent"
               }
 
               Column {
@@ -749,7 +750,7 @@ Panel {
               hasCursor: panel.cursorId === "glow"
               foreground: panel.contentForeground
               fontFamily: panel.contentFontFamily
-              presets: ["#000000", "#1a1a1a", Settings.colorToHex(Color.background), Settings.colorToHex(Color.accent)]
+              presets: ["#000000", "#1a1a1a", Settings.colorToHex(Commons.Color.background), Settings.colorToHex(Commons.Color.accent)]
               onPicked: function(hex) { panel.setGlowColor(hex) }
               onOpenRequested: panel.openPicker("glow")
               onHovered: panel.cursor = panel.rowIndex("glow")
@@ -790,7 +791,7 @@ Panel {
               hasCursor: panel.cursorId === "glyph"
               foreground: panel.contentForeground
               fontFamily: panel.contentFontFamily
-              presets: ["#ffffff", "#d8d8d8", Settings.colorToHex(Color.foreground), Settings.colorToHex(Color.accent)]
+              presets: ["#ffffff", "#d8d8d8", Settings.colorToHex(Commons.Color.foreground), Settings.colorToHex(Commons.Color.accent)]
               onPicked: function(hex) { panel.setGlyphColor(hex) }
               onOpenRequested: panel.openPicker("glyph")
               onHovered: panel.cursor = panel.rowIndex("glyph")
@@ -1046,7 +1047,7 @@ Panel {
 
         Rectangle {
           anchors.fill: parent
-          color: Util.alpha(Color.popups.background, 0.72)
+          color: Util.alpha(Commons.Color.popups.background, 0.72)
         }
 
         BorderSurface {
@@ -1055,9 +1056,9 @@ Panel {
           y: panel.pickerY
           width: parent.width
           height: pickerColumn.implicitHeight + Style.space(24)
-          color: Color.popups.background
+          color: Commons.Color.popups.background
           radius: Style.cornerRadius
-          borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(1)))
+          borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(1)))
           clip: true
 
           MouseArea {
@@ -1128,8 +1129,8 @@ Panel {
                 foreground: panel.contentForeground
                 fontFamily: panel.contentFontFamily
                 presets: panel.pickerTarget === "glyph"
-                  ? ["#ffffff", "#f2f2f2", "#d8d8d8", "#a8a8a8", Settings.colorToHex(Color.foreground), Settings.colorToHex(Color.accent)]
-                  : ["#000000", "#111111", "#1c1c1c", "#2b2b2b", Settings.colorToHex(Color.background), Settings.colorToHex(Color.accent)]
+                  ? ["#ffffff", "#f2f2f2", "#d8d8d8", "#a8a8a8", Settings.colorToHex(Commons.Color.foreground), Settings.colorToHex(Commons.Color.accent)]
+                  : ["#000000", "#111111", "#1c1c1c", "#2b2b2b", Settings.colorToHex(Commons.Color.background), Settings.colorToHex(Commons.Color.accent)]
                 onColorPicked: function(hex) {
                   if (panel.pickerTarget === "glyph") panel.setGlyphColor(hex)
                   else panel.setGlowColor(hex)

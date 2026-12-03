@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Settings.js" as Settings
 
@@ -98,7 +99,7 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: "󰃝"
-    foreground: root.tintChip ? root.tintColor : (bar ? bar.barForeground : Color.foreground)
+    foreground: root.tintChip ? root.tintColor : (bar ? bar.barForeground : Commons.Color.foreground)
     tooltipText: root.opened ? "Close bar glow" : "Bar glow"
     onPressed: function(b) {
       if (b === Qt.LeftButton) root.togglePanel()

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+- Theme colors are read as `Commons.Color`. Qt 6.12's `QtQuick.Color`
+  singleton was shadowing the bare `Color` name, so the wash, glyphs, and
+  settings panel lost the Omarchy palette.
+
 ## 1.4.0
 
 - Hide in clear mode, off by default. While it is on, the wash is not

@@ -210,10 +210,10 @@ not leave a second copy behind.
 | `enabled` | boolean | `true` | Draw the glow. Hide in clear mode does not change this |
 | `size` | integer | `18` | Bloom in px (0–48). `0` is wash only |
 | `opacity` | number | `0.72` | Peak alpha. Values `> 1` are treated as percent. Auto contrast can raise the live value without changing this |
-| `color` | string | `#000000` | Glow hex, or `theme` for `Color.background` |
+| `color` | string | `#000000` | Glow hex, or `theme` for `Commons.Color.background` |
 | `followTheme` | boolean | `false` | Live-bind glow and glyphs to the active theme |
 | `forceWhite` | boolean | `true` | Force glyph color. The name is historical. The color is `contentColor` |
-| `contentColor` | string | `#ffffff` | Forced glyph hex, or `theme` for `Color.foreground` |
+| `contentColor` | string | `#ffffff` | Forced glyph hex, or `theme` for `Commons.Color.foreground` |
 | `followWallpaper` | boolean | `false` | Re-sample the bar strip when the wallpaper changes |
 | `hideInClear` | boolean | `false` | Suppress the wash while the bar background is clear (`none`). Glassy and opaque still draw it |
 | `autoContrast` | boolean | `false` | Raise opacity on a light strip and force a light or dark glyph |
@@ -241,11 +241,11 @@ restores the fields it stored. It does not change `enabled` or
   `plugins[]`. The service reads that file, so either location reaches
   the glow.
 - Forced glyph color is owned by the service. It copies the theme shell
-  values and sets `bar.text`. It does not assign `Color.bar.text`, so the
+  values and sets `bar.text`. It does not assign `Commons.Color.bar.text`, so the
   bar's own color binding stays intact. The previous `bar.text` comes back
   when the glow is off, force-glyphs is off (and auto contrast is off), or
   the plugin is removed or disabled. Hiding the wash in clear mode does
-  not release the glyph color. Theme-follow tracks `Color.foreground`,
+  not release the glyph color. Theme-follow tracks `Commons.Color.foreground`,
   including `omarchy theme set`. A theme change crossfades the wash over
   420ms.
 - Auto contrast and night light change the live wash only. They do not

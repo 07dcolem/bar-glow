@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // One settings row: label, optional detail, optional switch. No card chrome.
@@ -8,7 +9,7 @@ Item {
 
   property string label: ""
   property string detail: ""
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
   property bool hasCursor: false
   property bool showSwitch: false
@@ -23,7 +24,7 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Style.cornerRadius
-    color: row.hasCursor ? Color.menu.selectedBackground : "transparent"
+    color: row.hasCursor ? Commons.Color.menu.selectedBackground : "transparent"
   }
 
   MouseArea {

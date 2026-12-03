@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "PlainEdit.js" as Edit
 
@@ -13,8 +14,8 @@ FocusScope {
   property string text: ""
   property string placeholderText: ""
   property int maximumLength: 64
-  property color foreground: Color.foreground
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.family
   property int fontPixelSize: Style.font.bodySmall
   property bool handleEscape: false
