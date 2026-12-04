@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+- Wallpaper sampling caps ImageMagick's disk cache at 512MiB, refuses an
+  image wider or taller than 16384 px, and accepts one frame. A second
+  frame is refused before the average is read.
+
 ## 1.4.1
 
 - Theme colors are read as `Commons.Color`. Qt 6.12's `QtQuick.Color`

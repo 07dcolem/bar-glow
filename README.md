@@ -140,8 +140,11 @@ Sampling uses `/usr/bin/magick` on the current Omarchy background
 (`~/.local/state/omarchy/current/background`). It crops the strip the bar
 covers, using the same center-crop as the background layer. One color is
 shared across monitors. The sample uses the screen the panel is on, or the
-focused screen when follow runs with the panel closed. If ImageMagick is
-missing, the sample row says it could not read the wallpaper and leaves
+focused screen when follow runs with the panel closed. The read allows one
+frame, at most 16384 px on either edge, 64MiB of memory, 128MiB of map,
+512MiB of disk cache, and 2 seconds. A wider image, a taller image, or a
+second frame is not read. If ImageMagick is missing or the image is
+refused, the sample row says it could not read the wallpaper and leaves
 the current colors alone.
 
 ### Keys

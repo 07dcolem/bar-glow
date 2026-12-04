@@ -480,6 +480,19 @@ Item {
     else if (liveSettings.autoContrast) sampleWallpaper(false, "")
   }
 
+  function sampleLimitArgs() {
+    var edge = String(sampleMaxEdge)
+    return [
+      "-limit", "memory", "64MiB",
+      "-limit", "map", "128MiB",
+      "-limit", "disk", sampleDiskLimit,
+      "-limit", "time", "2",
+      "-limit", "width", edge,
+      "-limit", "height", edge,
+      "-limit", "listlength", "2"
+    ]
+  }
+
   function consumeLink(raw) {
     if (!sampleBusy || sampleStage !== "link") return
     var path = acceptPath(String(raw || "").trim())
@@ -499,8 +512,11 @@ Item {
     sampleStage = "identify"
     // `identify` has to be the subcommand. `magick -quiet identify` treats
     // "identify" as an image filename and fails to read the wallpaper.
+    // Limits sit after the subcommand. listlength 2 refuses a second frame.
     identifyProc.running = false
-    identifyProc.command = ["/usr/bin/magick", "identify", "-limit", "memory", "64MiB", "-limit", "map", "128MiB", "-limit", "time", "2", "-quiet", "-format", "%w %h", path]
+    identifyProc.command = ["/usr/bin/magick", "identify"].concat(sampleLimitArgs(), [
+      "-quiet", "-format", "%w %h", path
+    ])
     Qt.callLater(function() {
       if (root.sampleStage === "identify") identifyProc.running = true
     })
@@ -511,7 +527,14 @@ Item {
     var text = String(raw || "")
     if (text.length > 80) text = text.substring(0, 80)
     var parts = text.trim().split(/\s+/)
-    var crop = Settings.cropRect(parseInt(parts[0], 10), parseInt(parts[1], 10), identifyScreenW, identifyScreenH, configPosition, liveBarSize)
+    var imgW = parts.length === 2 ? parseInt(parts[0], 10) : 0
+    var imgH = parts.length === 2 ? parseInt(parts[1], 10) : 0
+    // A second frame, or an edge past the decoder cap, never reaches magick.
+    if (!imgW || !imgH || imgW > sampleMaxEdge || imgH > sampleMaxEdge) {
+      failSample("Couldn't read the wallpaper")
+      return
+    }
+    var crop = Settings.cropRect(imgW, imgH, identifyScreenW, identifyScreenH, configPosition, liveBarSize)
     if (!crop) {
       failSample("Couldn't read the wallpaper")
       return
@@ -519,12 +542,12 @@ Item {
     var geom = String(crop.w) + "x" + String(crop.h) + "+" + String(crop.x) + "+" + String(crop.y)
     sampleStage = "average"
     averageProc.running = false
-    averageProc.command = [
-      "/usr/bin/magick", "-limit", "memory", "64MiB", "-limit", "map", "128MiB", "-limit", "time", "2", "-quiet", identifyPath,
+    averageProc.command = ["/usr/bin/magick"].concat(sampleLimitArgs(), [
+      "-quiet", identifyPath,
       "-crop", geom, "+repage", "-resize", "1x1!",
       "-format", "%[fx:int(r*255+0.5)],%[fx:int(g*255+0.5)],%[fx:int(b*255+0.5)]",
       "info:"
-    ]
+    ])
     Qt.callLater(function() {
       if (root.sampleStage === "average") averageProc.running = true
     })
@@ -612,6 +635,11 @@ Item {
     }
     nightBuf = next
   }
+
+  // One scene. ImageMagick 7.1 treats listlength as exclusive, and it
+  // rejects the resource name "list". Disk 0 refuses the pixel cache.
+  readonly property int sampleMaxEdge: 16384
+  readonly property string sampleDiskLimit: "512MiB"
 
   property string sampleStage: ""
   property string linkBuf: ""
