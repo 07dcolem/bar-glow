@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.3
+
+- Wallpaper sampling admits a bounded still before ImageMagick runs. The
+  file has to be a regular non-symlink of at most 64MiB whose header is
+  JPEG, PNG, GIF, BMP, TIFF, or WEBP. A video never reaches the decoder.
+  ImageMagick reads a private copy of those bytes, and delegate programs
+  are not on PATH.
+
 ## 1.4.2
 
 - Wallpaper sampling caps ImageMagick's disk cache at 512MiB, refuses an

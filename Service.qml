@@ -402,6 +402,24 @@ Item {
     return text
   }
 
+  function filePath(url) {
+    var text = String(url || "")
+    if (text.indexOf("file://") !== 0) return ""
+    try {
+      return decodeURIComponent(text.substring(7))
+    } catch (e) {
+      return ""
+    }
+  }
+
+  // sample-still.py opens the path, admits one bounded still, and execs
+  // magick on that copy. @still is the only image operand.
+  function stillCommand(path, magickArgs) {
+    var helper = filePath(Qt.resolvedUrl("sample-still.py"))
+    if (!helper || !path || !magickArgs || !magickArgs.length) return []
+    return ["/usr/bin/python3", "-I", "-S", helper, "--", path].concat(magickArgs)
+  }
+
   function screenSize(name) {
     var screens = Quickshell.screens
     var chosen = null
@@ -506,17 +524,22 @@ Item {
       return
     }
     lastWallpaperPath = path
-    identifyPath = path
     identifyScreenW = size.width
     identifyScreenH = size.height
     sampleStage = "identify"
     // `identify` has to be the subcommand. `magick -quiet identify` treats
     // "identify" as an image filename and fails to read the wallpaper.
     // Limits sit after the subcommand. listlength 2 refuses a second frame.
+    // The helper refuses a video before magick starts.
     identifyProc.running = false
-    identifyProc.command = ["/usr/bin/magick", "identify"].concat(sampleLimitArgs(), [
-      "-quiet", "-format", "%w %h", path
-    ])
+    var identifyCommand = stillCommand(path, ["/usr/bin/magick", "identify"].concat(sampleLimitArgs(), [
+      "-quiet", "-format", "%w %h", "@still"
+    ]))
+    if (!identifyCommand.length) {
+      failSample("Couldn't read the wallpaper")
+      return
+    }
+    identifyProc.command = identifyCommand
     Qt.callLater(function() {
       if (root.sampleStage === "identify") identifyProc.running = true
     })
@@ -529,7 +552,7 @@ Item {
     var parts = text.trim().split(/\s+/)
     var imgW = parts.length === 2 ? parseInt(parts[0], 10) : 0
     var imgH = parts.length === 2 ? parseInt(parts[1], 10) : 0
-    // A second frame, or an edge past the decoder cap, never reaches magick.
+    // A second frame, or an edge past the decoder cap, never reaches the average.
     if (!imgW || !imgH || imgW > sampleMaxEdge || imgH > sampleMaxEdge) {
       failSample("Couldn't read the wallpaper")
       return
@@ -542,12 +565,17 @@ Item {
     var geom = String(crop.w) + "x" + String(crop.h) + "+" + String(crop.x) + "+" + String(crop.y)
     sampleStage = "average"
     averageProc.running = false
-    averageProc.command = ["/usr/bin/magick"].concat(sampleLimitArgs(), [
-      "-quiet", identifyPath,
+    var averageCommand = stillCommand(lastWallpaperPath, ["/usr/bin/magick"].concat(sampleLimitArgs(), [
+      "-quiet", "@still",
       "-crop", geom, "+repage", "-resize", "1x1!",
       "-format", "%[fx:int(r*255+0.5)],%[fx:int(g*255+0.5)],%[fx:int(b*255+0.5)]",
       "info:"
-    ])
+    ]))
+    if (!averageCommand.length) {
+      failSample("Couldn't read the wallpaper")
+      return
+    }
+    averageProc.command = averageCommand
     Qt.callLater(function() {
       if (root.sampleStage === "average") averageProc.running = true
     })
@@ -647,7 +675,6 @@ Item {
   property string averageBuf: ""
   property string watchBuf: ""
   property string nightBuf: ""
-  property string identifyPath: ""
   property real identifyScreenW: 0
   property real identifyScreenH: 0
 
