@@ -8,6 +8,15 @@ bloom past the inner edge. A settings panel tunes opacity, bloom, colors,
 presets, and an optional wallpaper sample. The bar icon that opens the
 panel is optional.
 
+## Omarchy 4.6
+
+1.4.4 addresses the Omarchy 4.6 issues that left the bar with no glow.
+That release removed `qs.Ui.ScreenMoveRemap`. This plugin still named
+that type, so the shell refused to load the glow service and drew
+nothing. Hyprland 0.57, which Omarchy 4.6 ships, moves a mapped layer
+with its monitor, so the wash stays mapped instead of unmapping on a
+monitor move.
+
 ![Bar Glow settings panel](preview.png)
 
 ## Install

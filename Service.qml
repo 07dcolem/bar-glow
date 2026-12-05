@@ -5,7 +5,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
 import "Settings.js" as Settings
 
 // Full-width glow behind the stock Omarchy bar. Not a bar replacement.
@@ -818,7 +817,10 @@ Item {
         readonly property int bloomPx: root.glowSize
         readonly property int span: barPx + bloomPx
 
-        visible: root.glowShown && span > 0 && !remapGuard.remapping
+        // Hyprland 0.57 moves a mapped layer with its monitor. The old
+        // qs.Ui.ScreenMoveRemap unmapped this window on every move, and
+        // that type is gone, so naming it stopped the service from loading.
+        visible: root.glowShown && span > 0
         implicitWidth: edgeVertical ? span : 0
         implicitHeight: edgeVertical ? 0 : span
 
@@ -827,11 +829,6 @@ Item {
           bottom: edge === "bottom" || edgeVertical
           left: edge === "left" || !edgeVertical
           right: edge === "right" || !edgeVertical
-        }
-
-        ScreenMoveRemap {
-          id: remapGuard
-          window: glowWindow
         }
 
         // Bottom sits above the wallpaper and below the Top bar, so the wash

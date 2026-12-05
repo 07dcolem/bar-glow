@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.4
+
+- Addresses the Omarchy 4.6 issues that left the bar with no glow. The
+  shell no longer ships `qs.Ui.ScreenMoveRemap`. Naming it kept the
+  service from loading, so no wash was drawn. Hyprland 0.57 moves the
+  layer with the monitor, so the wash stays mapped.
+
 ## 1.4.3
 
 - Wallpaper sampling admits a bounded still before ImageMagick runs. The
