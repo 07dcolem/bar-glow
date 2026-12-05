@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import "Settings.js" as Settings
+import "ToolNotes.js" as ToolNotes
 
 // Full-width glow behind the stock Omarchy bar. Not a bar replacement.
 // The published barConfig is the bar object only, so plugins[] is read from
@@ -49,6 +50,13 @@ Item {
   property int sunsetKelvin: 0
   property bool sampleBusy: false
   property string sampleNote: ""
+  property bool magickChecked: false
+  property bool magickPresent: false
+  property bool hyprsunsetChecked: false
+  property bool hyprsunsetPresent: false
+  property bool sampleAfterMagick: false
+  property bool sampleAfterMagickApply: false
+  property string sampleAfterMagickScreen: ""
   property string lastWallpaperPath: ""
   property bool sampleApply: false
   property bool sampleQueued: false
@@ -58,6 +66,7 @@ Item {
   property bool watchReady: false
   property bool followWasOn: false
   property bool contrastWasOn: false
+  property bool nightWasOn: false
   property bool flourishArmed: false
   property bool bandReady: false
 
@@ -174,11 +183,21 @@ Item {
     if (!watchReady) return
     var follow = liveSettings.followWallpaper === true
     var contrast = liveSettings.autoContrast === true
+    var night = liveSettings.nightLight === true
+    if ((follow && !followWasOn) || (contrast && !contrastWasOn)) {
+      if (!magickCheck.running && !sampleBusy) magickChecked = false
+    }
     if (follow && !followWasOn) sampleWallpaper(true, "")
     else if (contrast && !contrastWasOn) sampleWallpaper(false, "")
     followWasOn = follow
     contrastWasOn = contrast
-    if (liveSettings.nightLight === true && !nightTimer.running) refreshNight()
+    if (night && !nightWasOn) {
+      if (!hyprsunsetCheck.running) hyprsunsetChecked = false
+      nightProbe.running = false
+      refreshNight()
+    }
+    nightWasOn = night
+    if (night && !nightTimer.running) refreshNight()
   }
 
   function flourish() {
@@ -211,9 +230,10 @@ Item {
     root.watchReady = true
     root.followWasOn = root.liveSettings.followWallpaper === true
     root.contrastWasOn = root.liveSettings.autoContrast === true
+    root.nightWasOn = root.liveSettings.nightLight === true
     if (root.followWasOn) root.sampleWallpaper(true, "")
     else if (root.contrastWasOn) root.sampleWallpaper(false, "")
-    if (root.liveSettings.nightLight === true) root.refreshNight()
+    if (root.nightWasOn) root.refreshNight()
   })
   Component.onDestruction: {
     releasingGlyphs = true
@@ -223,6 +243,8 @@ Item {
     averageProc.running = false
     watchLink.running = false
     nightProbe.running = false
+    magickCheck.running = false
+    hyprsunsetCheck.running = false
   }
 
   FileView {
@@ -444,6 +466,10 @@ Item {
   }
 
   function sampleWallpaper(applyColors, screenName) {
+    if (!magickChecked || !magickPresent) {
+      beginSample(applyColors === true, String(screenName || ""))
+      return
+    }
     if (readlinkProc.running || identifyProc.running || averageProc.running) {
       sampleQueued = true
       if (applyColors) sampleApplyQueued = true
@@ -452,7 +478,51 @@ Item {
     beginSample(applyColors === true, String(screenName || ""))
   }
 
+  // test -x does not run magick. A missing binary never reaches ImageMagick,
+  // and the saved colors stay where they are.
+  function noteMagickMissing() {
+    sampleWatchdog.stop()
+    sampleBusy = false
+    sampleStage = ""
+    sampleQueued = false
+    sampleApplyQueued = false
+    sampleAfterMagick = false
+    sampleAfterMagickApply = false
+    sampleAfterMagickScreen = ""
+    readlinkProc.running = false
+    identifyProc.running = false
+    averageProc.running = false
+    sampleNote = ToolNotes.MAGICK_MISSING
+  }
+
+  function finishMagickCheck(present) {
+    magickChecked = true
+    magickPresent = present === true
+    if (!sampleAfterMagick) {
+      if (!magickPresent && (liveSettings.followWallpaper === true || liveSettings.autoContrast === true))
+        sampleNote = ToolNotes.MAGICK_MISSING
+      return
+    }
+    var apply = sampleAfterMagickApply
+    var screen = sampleAfterMagickScreen
+    sampleAfterMagick = false
+    sampleAfterMagickApply = false
+    sampleAfterMagickScreen = ""
+    sampleWallpaper(apply, screen)
+  }
+
   function beginSample(applyColors, screenName) {
+    if (!magickChecked || !magickPresent) {
+      sampleAfterMagick = true
+      if (applyColors) sampleAfterMagickApply = true
+      sampleAfterMagickScreen = String(screenName || "")
+      if (!magickChecked) {
+        if (!magickCheck.running) magickCheck.running = true
+        return
+      }
+      noteMagickMissing()
+      return
+    }
     sampleGeneration += 1
     sampleApply = applyColors
     sampleScreenName = screenName
@@ -472,12 +542,15 @@ Item {
     sampleWatchdog.stop()
     sampleBusy = false
     sampleStage = ""
-    sampleNote = ok ? "" : (note || "Couldn't read the wallpaper")
+    if (ok) sampleNote = ""
+    else if (magickChecked && !magickPresent) sampleNote = ToolNotes.MAGICK_MISSING
+    else sampleNote = note || ToolNotes.SAMPLE_FAIL
     if (!sampleQueued) return
     var apply = sampleApplyQueued
+    var screen = sampleScreenName
     sampleQueued = false
     sampleApplyQueued = false
-    beginSample(apply, sampleScreenName)
+    sampleWallpaper(apply, screen)
   }
 
   function failSample(note) {
@@ -514,12 +587,12 @@ Item {
     if (!sampleBusy || sampleStage !== "link") return
     var path = acceptPath(String(raw || "").trim())
     if (!path) {
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       return
     }
     var size = screenSize(sampleScreenName)
     if (!size) {
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       return
     }
     lastWallpaperPath = path
@@ -535,7 +608,7 @@ Item {
       "-quiet", "-format", "%w %h", "@still"
     ]))
     if (!identifyCommand.length) {
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       return
     }
     identifyProc.command = identifyCommand
@@ -553,12 +626,12 @@ Item {
     var imgH = parts.length === 2 ? parseInt(parts[1], 10) : 0
     // A second frame, or an edge past the decoder cap, never reaches the average.
     if (!imgW || !imgH || imgW > sampleMaxEdge || imgH > sampleMaxEdge) {
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       return
     }
     var crop = Settings.cropRect(imgW, imgH, identifyScreenW, identifyScreenH, configPosition, liveBarSize)
     if (!crop) {
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       return
     }
     var geom = String(crop.w) + "x" + String(crop.h) + "+" + String(crop.x) + "+" + String(crop.y)
@@ -571,7 +644,7 @@ Item {
       "info:"
     ]))
     if (!averageCommand.length) {
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       return
     }
     averageProc.command = averageCommand
@@ -586,7 +659,7 @@ Item {
     if (text.length > 80) text = text.substring(0, 80)
     var match = text.match(/(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/)
     if (!match) {
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       return
     }
     var r = Number(match[1])
@@ -607,14 +680,34 @@ Item {
   }
 
   function refreshNight() {
+    if (liveSettings.nightLight !== true) return
+    if (!hyprsunsetChecked) {
+      if (!hyprsunsetCheck.running) hyprsunsetCheck.running = true
+      return
+    }
+    if (!hyprsunsetPresent) {
+      sunsetKelvin = 0
+      return
+    }
     if (!nightProbe.running) nightProbe.running = true
+  }
+
+  function finishSunsetCheck(present) {
+    hyprsunsetChecked = true
+    hyprsunsetPresent = present === true
+    if (!hyprsunsetPresent) {
+      sunsetKelvin = 0
+      return
+    }
+    if (liveSettings.nightLight === true && !nightProbe.running)
+      nightProbe.running = true
   }
 
   function pushLink(chunk) {
     var next = linkBuf + String(chunk || "")
     if (next.length > 4096) {
       linkBuf = ""
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       readlinkProc.running = false
       return
     }
@@ -625,7 +718,7 @@ Item {
     var next = identifyBuf + String(chunk || "")
     if (next.length > 64) {
       identifyBuf = ""
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       identifyProc.running = false
       return
     }
@@ -636,7 +729,7 @@ Item {
     var next = averageBuf + String(chunk || "")
     if (next.length > 32) {
       averageBuf = ""
-      failSample("Couldn't read the wallpaper")
+      failSample(ToolNotes.SAMPLE_FAIL)
       averageProc.running = false
       return
     }
@@ -686,7 +779,7 @@ Item {
   Timer {
     id: sampleWatchdog
     interval: 4000
-    onTriggered: root.failSample("Couldn't read the wallpaper")
+    onTriggered: root.failSample(ToolNotes.SAMPLE_FAIL)
   }
 
   Timer {
@@ -717,7 +810,7 @@ Item {
       root.linkBuf = ""
       if (root.sampleStage !== "link") return
       if (code !== 0) {
-        root.failSample("Couldn't read the wallpaper")
+        root.failSample(ToolNotes.SAMPLE_FAIL)
         return
       }
       root.consumeLink(text)
@@ -736,7 +829,7 @@ Item {
       root.identifyBuf = ""
       if (root.sampleStage !== "identify") return
       if (code !== 0) {
-        root.failSample("Couldn't read the wallpaper")
+        root.failSample(ToolNotes.SAMPLE_FAIL)
         return
       }
       root.consumeSize(text)
@@ -755,7 +848,7 @@ Item {
       root.averageBuf = ""
       if (root.sampleStage !== "average") return
       if (code !== 0) {
-        root.failSample("Couldn't read the wallpaper")
+        root.failSample(ToolNotes.SAMPLE_FAIL)
         return
       }
       root.consumeAverage(text)
@@ -788,6 +881,10 @@ Item {
     onExited: function(code) {
       var text = root.nightBuf
       root.nightBuf = ""
+      if (root.hyprsunsetChecked && !root.hyprsunsetPresent) {
+        root.sunsetKelvin = 0
+        return
+      }
       if (code !== 0) {
         root.sunsetKelvin = 0
         return
@@ -795,6 +892,19 @@ Item {
       var match = String(text || "").match(/[0-9]+/)
       root.sunsetKelvin = match ? Number(match[0]) : 0
     }
+  }
+
+  // Presence only. These do not execute magick or hyprsunset.
+  Process {
+    id: magickCheck
+    command: ["/usr/bin/test", "-x", "/usr/bin/magick"]
+    onExited: function(code) { root.finishMagickCheck(code === 0) }
+  }
+
+  Process {
+    id: hyprsunsetCheck
+    command: ["/usr/bin/test", "-x", "/usr/bin/hyprsunset"]
+    onExited: function(code) { root.finishSunsetCheck(code === 0) }
   }
 
   Variants {

@@ -82,6 +82,12 @@ under `$OMARCHY_PATH` or `~/.local/share/omarchy`.
 
 Last tested on Omarchy 4.6.0-1, on 2026-12-05, on this machine.
 
+Follow wallpaper and Auto contrast need the `imagemagick` package
+(`/usr/bin/magick`). Warm with night light needs the `hyprsunset` package.
+The panel names the missing package.
+
+1.4.7 names those packages in the settings panel.
+
 1.4.4 addresses the Omarchy 4.6 issues that left the bar with no glow.
 That release removed `qs.Ui.ScreenMoveRemap`. This plugin still named
 that type, so the shell refused to load the glow service and drew
@@ -171,9 +177,10 @@ is refused before decode. ImageMagick then reads a private copy of those
 bytes: one frame, at most 16384 px on either edge, 64MiB of memory, 128MiB
 of map, 512MiB of disk cache, and 2 seconds. Delegate programs are not on
 `PATH`. A wider image, a taller image, a second frame, or a non-still is
-not read. If Python 3 or ImageMagick is missing, or the image is refused,
-the sample row says it could not read the wallpaper and leaves the current
-colors alone.
+not read. If ImageMagick is missing, the panel says wallpaper colors can't
+be read and names the imagemagick package, and the current colors stay.
+If Python 3 is missing, or the image is refused, the sample row says it
+could not read the wallpaper and leaves the current colors alone.
 
 ### Keys
 

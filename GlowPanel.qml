@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "Settings.js" as Settings
+import "ToolNotes.js" as ToolNotes
 
 Panel {
   id: panel
@@ -34,6 +35,16 @@ Panel {
   readonly property bool autoContrast: live.autoContrast
   readonly property bool nightLight: live.nightLight
   readonly property bool tintChip: live.tintChip
+  readonly property bool magickMissing: glowService
+    ? ToolNotes.knownMissing(glowService.magickChecked, glowService.magickPresent)
+    : false
+  readonly property bool hyprsunsetMissing: glowService
+    ? ToolNotes.knownMissing(glowService.hyprsunsetChecked, glowService.hyprsunsetPresent)
+    : false
+  readonly property string wallpaperCaption: ToolNotes.wallpaperSectionNote(
+    followWallpaper, autoContrast, magickMissing, glowService ? glowService.sampleNote : "")
+  readonly property string contrastCaption: ToolNotes.contrastSectionNote(autoContrast, magickMissing)
+  readonly property string nightCaption: ToolNotes.nightSectionNote(nightLight, hyprsunsetMissing)
   readonly property bool hideInClear: live.hideInClear
   readonly property int bloomPx: live.size
   readonly property real opacityValue: live.opacity
@@ -953,8 +964,8 @@ Panel {
 
             Text {
               width: parent.width
-              visible: panel.glowService && panel.glowService.sampleNote !== ""
-              text: panel.glowService ? panel.glowService.sampleNote : ""
+              visible: panel.wallpaperCaption !== ""
+              text: panel.wallpaperCaption
               textFormat: Text.PlainText
               wrapMode: Text.WordWrap
               color: Qt.darker(panel.contentForeground, 1.4)
@@ -992,6 +1003,16 @@ Panel {
               onHovered: panel.cursor = panel.rowIndex("contrast")
               onTriggered: panel.setAutoContrast(!panel.autoContrast)
             }
+            Text {
+              width: parent.width
+              visible: panel.contrastCaption !== ""
+              text: panel.contrastCaption
+              textFormat: Text.PlainText
+              wrapMode: Text.WordWrap
+              color: Qt.darker(panel.contentForeground, 1.4)
+              font.family: panel.contentFontFamily
+              font.pixelSize: Style.font.caption
+            }
             QuietRow {
               width: parent.width
               label: "Warm with night light"
@@ -1002,6 +1023,16 @@ Panel {
               hasCursor: panel.cursorId === "night"
               onHovered: panel.cursor = panel.rowIndex("night")
               onTriggered: panel.setNightLight(!panel.nightLight)
+            }
+            Text {
+              width: parent.width
+              visible: panel.nightCaption !== ""
+              text: panel.nightCaption
+              textFormat: Text.PlainText
+              wrapMode: Text.WordWrap
+              color: Qt.darker(panel.contentForeground, 1.4)
+              font.family: panel.contentFontFamily
+              font.pixelSize: Style.font.caption
             }
             QuietRow {
               width: parent.width

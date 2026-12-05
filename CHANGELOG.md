@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.7
+
+- When Follow wallpaper or Auto contrast is on and ImageMagick is not at
+  `/usr/bin/magick`, the panel names the imagemagick package. Other
+  wallpaper failures still say the wallpaper could not be read.
+- When Warm with night light is on and hyprsunset is not at
+  `/usr/bin/hyprsunset`, the panel names the hyprsunset package. The glow
+  is not warmed.
+
 ## 1.4.6
 
 - The bar logo is a little larger so it matches neighboring icons, and
