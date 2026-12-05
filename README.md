@@ -1,23 +1,20 @@
-# Bar Glow
+# <img src="assets/logo.svg" width="40" height="40" align="top" alt=""> Bar Glow
 
-A full-width glow behind the stock Omarchy bar, so icons and labels stay
-readable on any wallpaper. It does not replace `omarchy.bar`.
+[![Built for Omarchy: Plugin](https://raw.githubusercontent.com/tcballard/omarchy-badges/75975e5b5bf75e7ede3764bcd2950046f7abfe2c/badges/v1/omarchy-plugin.svg)](https://github.com/tcballard/omarchy-badges) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-The wash sits on the bottom layer and covers the bar strip, with a short
-bloom past the inner edge. A settings panel tunes opacity, bloom, colors,
-presets, and an optional wallpaper sample. The bar icon that opens the
-panel is optional.
+A full-width glow behind the stock [Omarchy](https://omarchy.org/) bar, so
+icons and labels stay readable on any wallpaper. It does not replace
+`omarchy.bar`. The wash sits on the bottom layer and covers the bar strip,
+with a short bloom past the inner edge.
 
-## Omarchy 4.6
+![Bar Glow settings panel](assets/screenshot.png)
 
-1.4.4 addresses the Omarchy 4.6 issues that left the bar with no glow.
-That release removed `qs.Ui.ScreenMoveRemap`. This plugin still named
-that type, so the shell refused to load the glow service and drew
-nothing. Hyprland 0.57, which Omarchy 4.6 ships, moves a mapped layer
-with its monitor, so the wash stays mapped instead of unmapping on a
-monitor move.
-
-![Bar Glow settings panel](preview.png)
+- The bar chip and the panel hero show the logo. The chip follows the bar
+  foreground, or the glow color when tint is on. The panel hero uses the
+  theme accent.
+- Left-click the chip to open settings. The chip is optional; the glow can
+  stay on without it.
+- The default bar section is the right side of the bar.
 
 ## Install
 
@@ -26,7 +23,13 @@ omarchy plugin add https://github.com/07dcolem/bar-glow.git --enable
 ```
 
 Omarchy asks which bar section to use. The default is **right**. That chip
-opens the panel. To keep the glow without the chip, see
+opens the panel. To move it:
+
+```bash
+omarchy bar move bar-glow --section right
+```
+
+To keep the glow without the chip, see
 [Settings panel](#settings-panel).
 
 If the folder is already at `~/.config/omarchy/plugins/bar-glow/`:
@@ -74,6 +77,17 @@ omarchy plugin remove bar-glow
 That deletes `~/.config/omarchy/plugins/bar-glow/` and removes the plugin
 from `shell.json`. Glyph color returns to the theme. Nothing is written
 under `$OMARCHY_PATH` or `~/.local/share/omarchy`.
+
+## Compatibility
+
+Last tested on Omarchy 4.6.0-1, on 2026-12-05, on this machine.
+
+1.4.4 addresses the Omarchy 4.6 issues that left the bar with no glow.
+That release removed `qs.Ui.ScreenMoveRemap`. This plugin still named
+that type, so the shell refused to load the glow service and drew
+nothing. Hyprland 0.57, which Omarchy 4.6 ships, moves a mapped layer
+with its monitor, so the wash stays mapped instead of unmapping on a
+monitor move.
 
 ## Settings panel
 
@@ -293,7 +307,7 @@ Kinds: `service` (`Service.qml`, the glow and the glyph-color override),
 
 ## Author
 
-`07dcolem` — https://github.com/07dcolem/bar-glow
+Dylan Coleman — https://github.com/07dcolem/bar-glow
 
 ## Disclaimer
 

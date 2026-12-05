@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.5
+
+- The bar chip and the panel hero draw the logo glyph: a bar pill with
+  three fading bands. On the bar the glyph uses the bar foreground, or
+  the glow color when Tint the bar icon is on. In the panel it uses the
+  theme accent.
+- README and logo packaging: logo files under `assets/`, the settings
+  screenshot at `assets/screenshot.png`, and the marketplace card at
+  `preview.png`.
+
 ## 1.4.4
 
 - Addresses the Omarchy 4.6 issues that left the bar with no glow. The

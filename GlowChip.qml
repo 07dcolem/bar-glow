@@ -98,8 +98,12 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰃝"
     foreground: root.tintChip ? root.tintColor : (bar ? bar.barForeground : Commons.Color.foreground)
+    iconComponent: Component {
+      LogoGlyph {
+        color: button.active && button.useActiveColor ? button.activeColor : button.foreground
+      }
+    }
     tooltipText: root.opened ? "Close bar glow" : "Bar glow"
     onPressed: function(b) {
       if (b === Qt.LeftButton) root.togglePanel()

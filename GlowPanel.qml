@@ -587,12 +587,8 @@ Panel {
 
           Component {
             id: glowIcon
-            Text {
-              text: "󰃝"
-              textFormat: Text.PlainText
-              color: panel.tintChip ? panel.displayGlowHex : panel.contentForeground
-              font.family: panel.contentFontFamily
-              font.pixelSize: Style.font.display
+            LogoGlyph {
+              color: Commons.Color.accent
             }
           }
 
