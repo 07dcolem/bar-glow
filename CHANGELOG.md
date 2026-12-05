@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.6
+
+- The bar logo is a little larger so it matches neighboring icons, and
+  the bands are slightly thicker at bar size. The panel glyph is unchanged.
+
 ## 1.4.5
 
 - The bar chip and the panel hero draw the logo glyph: a bar pill with

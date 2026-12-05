@@ -99,14 +99,25 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     foreground: root.tintChip ? root.tintColor : (bar ? bar.barForeground : Commons.Color.foreground)
+    // BarIconContent fits iconComponent to Style.bar.iconSize. An empty
+    // component keeps the slot; the glyph below is drawn a little larger.
     iconComponent: Component {
-      LogoGlyph {
-        color: button.active && button.useActiveColor ? button.activeColor : button.foreground
-      }
+      Item {}
     }
     tooltipText: root.opened ? "Close bar glow" : "Bar glow"
     onPressed: function(b) {
       if (b === Qt.LeftButton) root.togglePanel()
+    }
+
+    LogoGlyph {
+      anchors.centerIn: parent
+      width: 15
+      height: 15
+      fillContent: true
+      bandBoost: 1.35
+      enabled: false
+      color: button.active && button.useActiveColor ? button.activeColor : button.foreground
+      scale: button.pressScale
     }
   }
 }
